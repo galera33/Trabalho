@@ -1,0 +1,19 @@
+{
+    "id": 8,
+    "cpf": "98765432100",
+    "name": "lucas larios",
+    "email": "luca@gmail.com",
+    "cellphone": "11940749160",
+    "created_at": "2025-08-16T14:20:37.663397Z",
+    "is_active": true
+}
+{
+    "id": 9,
+    "cpf": "11122233396",
+    "name": "enzo gimenez",
+    "email": "enzinhodelas@gmail.com",
+    "cellphone": "11940749160",
+    "created_at": "2025-08-16T14:31:01.132698Z",
+    "is_active": true,
+    "status_code": 201
+}
