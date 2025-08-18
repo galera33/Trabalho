@@ -16,3 +16,6 @@ SSL_KEY = BASE_DIR / "certificados" / "server.key"
 
 # Configurações do sistema
 QRCODE_SIZE = (10, 4)  # Tamanho do QR Code (box_size, border)
+
+API_BASE_URL = "https://voudevolks.dev01.rpm.com.br/api"
+API_TOKEN = "f8331af6befa173f8cec0bc46df542"   # Substitua por um token de autenticação válido

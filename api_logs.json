@@ -1,0 +1,120 @@
+{
+  "timestamp": "2025-08-18T13:07:39.111129",
+  "endpoint": "cpf-status",
+  "cpf": "500.483.918-24",
+  "status_code": 200,
+  "request": {
+    "url": "https://voudevolks.dev01.rpm.com.br/api/evento/cpf-status",
+    "method": "POST",
+    "body": "{\"cpf\": \"500.483.918-24\"}"
+  },
+  "response": {
+    "sucesso": true,
+    "dados": {
+      "existe": false,
+      "cadastro_completo": false
+    }
+  }
+},
+{
+  "timestamp": "2025-08-18T13:08:39.743048",
+  "endpoint": "cpf-status",
+  "cpf": "500.483.918-24",
+  "status_code": 200,
+  "request": {
+    "url": "https://voudevolks.dev01.rpm.com.br/api/evento/cpf-status",
+    "method": "POST",
+    "body": "{\"cpf\": \"500.483.918-24\"}"
+  },
+  "response": {
+    "sucesso": true,
+    "dados": {
+      "existe": false,
+      "cadastro_completo": false
+    }
+  }
+},
+{
+  "timestamp": "2025-08-18T13:08:48.830228",
+  "endpoint": "pre-cadastro",
+  "cpf": "500.483.918-24",
+  "status_code": 403,
+  "request": {
+    "url": "https://voudevolks.dev01.rpm.com.br/api/evento/pre-cadastro",
+    "method": "POST",
+    "body": "{\"nome\": \"Juan Caio Paronitti Galera\", \"email\": \"juancaio.galera@gmail.com\", \"cpf\": \"500.483.918-24\", \"celular\": \"(11) 94074-9160\"}"
+  },
+  "response": {
+    "sucesso": false,
+    "erro": "Token inválido."
+  }
+},
+{
+  "timestamp": "2025-08-18T13:10:35.733755",
+  "endpoint": "cpf-status",
+  "cpf": "500.483.918-24",
+  "status_code": 200,
+  "request": {
+    "url": "https://voudevolks.dev01.rpm.com.br/api/evento/cpf-status",
+    "method": "POST",
+    "body": "{\"cpf\": \"500.483.918-24\"}"
+  },
+  "response": {
+    "sucesso": true,
+    "dados": {
+      "existe": false,
+      "cadastro_completo": false
+    }
+  }
+},
+{
+  "timestamp": "2025-08-18T13:10:37.992033",
+  "endpoint": "pre-cadastro",
+  "cpf": "500.483.918-24",
+  "status_code": 200,
+  "request": {
+    "url": "https://voudevolks.dev01.rpm.com.br/api/evento/pre-cadastro",
+    "method": "POST",
+    "body": "{\"nome\": \"Juan Caio Paronitti Galera\", \"email\": \"juancaio.galera@gmail.com\", \"cpf\": \"500.483.918-24\", \"celular\": \"(11) 94074-9160\"}"
+  },
+  "response": {
+    "sucesso": true
+  }
+},
+{
+  "timestamp": "2025-08-18T13:12:03.789746",
+  "endpoint": "cpf-status",
+  "cpf": "500.483.918-24",
+  "status_code": 200,
+  "request": {
+    "url": "https://voudevolks.dev01.rpm.com.br/api/evento/cpf-status",
+    "method": "POST",
+    "body": "{\"cpf\": \"500.483.918-24\"}"
+  },
+  "response": {
+    "sucesso": true,
+    "dados": {
+      "existe": true,
+      "cadastro_completo": false
+    }
+  }
+},
+{
+  "timestamp": "2025-08-18T13:12:06.466453",
+  "endpoint": "pre-cadastro",
+  "cpf": "500.483.918-24",
+  "status_code": 403,
+  "request": {
+    "url": "https://voudevolks.dev01.rpm.com.br/api/evento/pre-cadastro",
+    "method": "POST",
+    "body": "{\"nome\": \"Juan Caio Paronitti Galera\", \"email\": \"juancaio.galera@gmail.com\", \"cpf\": \"500.483.918-24\", \"celular\": \"(11) 94074-9160\"}"
+  },
+  "response": {
+    "sucesso": false,
+    "erros": {
+      "email": "E-mail já cadastrado na promoção.",
+      "cpf": "CPF já cadastrado na promoção.",
+      "celular": "Celular já cadastrado na promoção."
+    }
+  }
+},
