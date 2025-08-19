@@ -31,6 +31,13 @@ from config import (
 
 app = FastAPI()
 
+class CPFRequest(BaseModel):
+    cpf: str
+
+class AtividadeRequest(BaseModel):
+    atividade: str
+    cpf: str
+
 # Configuração CORS para aceitar requisições do React Native
 app.add_middleware(
     CORSMiddleware,
@@ -78,8 +85,9 @@ class QRCodeModel(BaseModel):
 class CPFModel(BaseModel):
     cpf: str
 
-# Funções auxiliares (mantidas iguais)
+# Funções auxiliares
 def carregar_registros():
+    """Carrega registros de atividades do arquivo JSON"""
     if REGISTRO_JSON.exists():
         with open(REGISTRO_JSON, "r", encoding="utf-8") as f:
             try:
@@ -88,27 +96,26 @@ def carregar_registros():
                 return []
     return []
 
-def salvar_registro(cpf: str):
+def salvar_registro(registro_data: dict):
+    """Salva um novo registro de atividade"""
     registros = carregar_registros()
-    novo_registro = {
-        "cpf": cpf,
-        "data_hora": datetime.datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
-    }
-    registros.append(novo_registro)
+    registros.append(registro_data)
     with open(REGISTRO_JSON, "w", encoding="utf-8") as f:
         json.dump(registros, f, ensure_ascii=False, indent=4)
 
-def carregar_dados():
-    if ARQUIVO_JSON.exists():
-        with open(ARQUIVO_JSON, "r", encoding="utf-8") as f:
+def carregar_dados(arquivo):
+    """Carrega dados de cadastro do arquivo JSON"""
+    if arquivo.exists():
+        with open(arquivo, "r", encoding="utf-8") as f:
             try:
                 return json.load(f)
             except json.JSONDecodeError:
                 return []
     return []
 
-def salvar_dados(dados: list):
-    with open(ARQUIVO_JSON, "w", encoding="utf-8") as f:
+def salvar_dados(dados: list, arquivo):
+    """Salva dados de cadastro no arquivo JSON"""
+    with open(arquivo, "w", encoding="utf-8") as f:
         json.dump(dados, f, ensure_ascii=False, indent=4)
 
 def decrypt_cpf(encrypted_base64: str) -> str:
@@ -154,6 +161,100 @@ def encrypt_cpf(cpf: str) -> str:
     except Exception as e:
         raise ValueError(f"Falha na criptografia: {str(e)}")
 
+def formatar_cpf(cpf: str) -> str:
+    """Formata o CPF removendo caracteres não numéricos"""
+    return re.sub(r'\D', '', cpf)
+
+def verificar_cpf(cpf: str,arquivo) -> dict:
+    """Verifica se o CPF existe na base de dados"""
+    cpf_formatado = formatar_cpf(cpf)
+    
+    if not re.match(r'^\d{11}$', cpf_formatado):
+        return {"status": "error", "message": "CPF inválido - deve conter 11 dígitos"}
+    
+    dados = carregar_dados(arquivo)
+    
+    # Procura o CPF na base de dados
+    usuario_encontrado = None
+    for usuario in dados:
+        if usuario.get('cpf') == cpf_formatado:
+            usuario_encontrado = usuario
+            break
+    
+    if usuario_encontrado:
+        return {
+            "status": "success", 
+            "message": "CPF encontrado na base de dados",
+            "usuario": usuario_encontrado
+        }
+    else:
+        return {
+            "status": "error", 
+            "message": "CPF não encontrado na base de dados"
+        }
+def verificar_atividade(cpf: str, atividade,arquivo) -> dict:
+    """Verifica se o CPF possui atividades registradas"""
+    cpf_formatado = formatar_cpf(cpf)
+    if not re.match(r'^\d{11}$', cpf_formatado):
+        return {"status": "error", "message": "CPF inválido - deve conter 11 dígitos"}
+    
+    dados = carregar_dados(arquivo)
+    
+    # Procura o CPF na base de dados
+    usuario_encontrado = None
+    for usuario in dados:
+        if usuario.get('cpf') == cpf_formatado and usuario.get('atividade') == atividade:
+            usuario_encontrado = usuario
+            break
+    
+    if usuario_encontrado:
+        return {
+            "status": "success", 
+            "message": "CPF encontrado na base de dados",
+            "usuario": usuario_encontrado
+        }
+    else:
+        return {
+            "status": "error", 
+            "message": "CPF não encontrado na base de dados"
+        }
+    
+def registrar_atividade(cpf: str, atividade: str) -> dict:
+    """Registra uma atividade para um CPF específico"""
+    cpf_formatado = formatar_cpf(cpf)
+    
+    if not re.match(r'^\d{11}$', cpf_formatado):
+        return {"status": "error", "message": "CPF inválido - deve conter 11 dígitos"}
+    
+    if not atividade or atividade.strip() == "":
+        return {"status": "error", "message": "Atividade não pode estar vazia"}
+    
+    # Verifica se o CPF existe na base de dados
+    resultado_verificacao = verificar_atividade(cpf_formatado, atividade.strip(), REGISTRO_JSON)
+    if resultado_verificacao["status"] == "error":
+        # Cria o registro da atividade
+        novo_registro = {
+            "cpf": cpf_formatado,
+            "atividade": atividade.strip(),
+            "data_hora": datetime.datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
+        }
+        
+        # Salva o registro
+        salvar_registro(novo_registro)
+        
+        return {
+            "status": "success", 
+            "message": "Atividade registrada com sucesso",
+            #"registro": novo_registro
+        }
+    
+    if resultado_verificacao["status"] == "success":
+        
+        return {
+            "status": "error", 
+            "message": "Atividade ja visitada",
+        }
+
 # Rotas
 @app.get("/", response_class=HTMLResponse)
 async def main_page(request: Request):
@@ -175,7 +276,7 @@ async def cadastrar(usuario: CadastroModel, request: Request):
             }
         )
     
-    dados = carregar_dados()
+    dados = carregar_dados(ARQUIVO_JSON)
     
     # Verifica se CPF já existe
     if any(u['cpf'] == usuario.cpf for u in dados):
@@ -193,13 +294,50 @@ async def cadastrar(usuario: CadastroModel, request: Request):
     
     novo_usuario = usuario.dict()
     dados.append(novo_usuario)
-    salvar_dados(dados)
+    salvar_dados(dados, ARQUIVO_JSON)
     
     return {
         "status": "success",
         "message": "Cadastro realizado com sucesso",
-        "data": novo_usuario
     }
+
+@app.get("/verificar-cpf", response_class=HTMLResponse)
+async def verificar_cpf_page(request: Request):
+    """Exibe o formulário de verificação de CPF"""
+    return templates.TemplateResponse("verificar-cpf.html", {"request": request})
+
+@app.post("/verificar-cpf")
+async def verificar_cpf_endpoint(cpf_request: CPFRequest, request: Request):
+    """Endpoint para verificar se um CPF está cadastrado"""
+    resultado = verificar_cpf(cpf_request.cpf, ARQUIVO_JSON)
+    
+    if resultado["status"] == "success":
+        return JSONResponse(
+            content=resultado
+        )
+    else:
+        return JSONResponse(
+            content=resultado
+        )
+
+@app.get("/registrar_atividade", response_class=HTMLResponse)
+async def registrar_atividade_page(request: Request):
+    """Exibe o formulário de registro de atividade"""
+    return templates.TemplateResponse("registrar_atividade.html", {"request": request})
+
+@app.post("/registrar_atividade")
+async def registrar_atividade_endpoint(atividade_request: AtividadeRequest, request: Request):
+    """Endpoint para registrar uma atividade"""
+    resultado = registrar_atividade(atividade_request.cpf, atividade_request.atividade)
+    
+    if resultado["status"] == "success":
+        return JSONResponse(
+            content=resultado
+        )
+    else:
+        return JSONResponse(
+            content=resultado
+        )
 
 @app.get("/camera", response_class=HTMLResponse)
 async def camera_page(request: Request):
@@ -216,7 +354,14 @@ async def process_qrcode(qr_data: QRCodeModel):
                 content={"success": False, "error": "CPF inválido no QR Code"}
             )
         
-        salvar_registro(cpf)
+        # Salva como registro de atividade quando escaneado via QR Code
+        registro_qr = {
+            "cpf": cpf,
+            "atividade": "Acesso via QR Code",
+            "data_hora": datetime.datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
+        }
+        salvar_registro(registro_qr)
+        
         return {"success": True, "cpf": cpf}
         
     except Exception as e:
